@@ -21,6 +21,7 @@ import com.example.appstequipo2.Modelo.dataCategoria
 import com.example.appstequipo2.Modelo.dataEquipo
 import com.example.appstequipo2.Presentador.clsInicioPresentador
 import com.example.appstequipo2.R
+import com.google.android.material.card.MaterialCardView
 
 class InicioActivity : AppCompatActivity() {
     private lateinit var presenter: clsInicioPresentador
@@ -83,6 +84,14 @@ class InicioActivity : AppCompatActivity() {
         presenter.recargarEquipos()
     }
     private fun configurarListeners() {
+        // Abrir pantalla de Mi cuenta al tocar el círculo del avatar
+        findViewById<MaterialCardView>(R.id.btnPerfilAvatar).setOnClickListener {
+            val intent = Intent(this, MiCuentaActivity::class.java)
+            intent.putExtra("ID_USUARIO", idUsuario)
+            intent.putExtra("NOMBRES", nombres)
+            startActivity(intent)
+        }
+
         // Buscar al presionar la lupa del teclado
         etSearch.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {

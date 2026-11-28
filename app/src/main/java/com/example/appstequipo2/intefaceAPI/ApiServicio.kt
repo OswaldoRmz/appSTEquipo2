@@ -11,6 +11,7 @@ import com.example.appstequipo2.Modelo.dataMisPrestamosResponse
 import com.example.appstequipo2.Modelo.dataOrdenResponse
 import com.example.appstequipo2.Modelo.dataOrdenServicio
 import com.example.appstequipo2.Modelo.dataPrestamoRequest
+import com.example.appstequipo2.Modelo.dataPerfilUsuario
 import com.example.appstequipo2.Modelo.dataPrestamosResponse
 import com.example.appstequipo2.Modelo.dataServicioResponse
 import com.example.appstequipo2.Modelo.dataPregunta
@@ -62,4 +63,8 @@ interface ApiServicio {
     // Preguntas frecuentes activas (responde una lista directa, sin status/data)
     @GET("faq.php")
     fun obtenerPreguntas(): Call<List<dataPregunta>>
+
+    // Trae los datos personales del usuario para Mi cuenta
+    @GET("obtener_perfil.php")
+    fun obtenerPerfil(@Query("id_usuario") idUsuario: Int): Call<dataPerfilUsuario>
 }
