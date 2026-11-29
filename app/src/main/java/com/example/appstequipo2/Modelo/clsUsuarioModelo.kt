@@ -48,4 +48,18 @@ class clsUsuarioModelo {
             dataLoginResponse(ok = false, mensaje = "Error de conexión: ${e.localizedMessage}")
         }
     }
+
+    // Trae los datos personales del usuario para mostrarlos en Mi cuenta
+    suspend fun obtenerPerfil(idUsuario: Int): dataPerfilUsuario? = withContext(Dispatchers.IO) {
+        try {
+            val response = RetrofitCliente.apiService.obtenerPerfil(idUsuario).execute()
+            if (response.isSuccessful) {
+                response.body()
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            null
+        }
+    }
 }

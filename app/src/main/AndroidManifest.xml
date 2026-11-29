@@ -62,6 +62,10 @@
         <activity
             android:name=".Vista.PreguntasFrecuentesActivity"
             android:exported="false" />
+        <!-- Mi cuenta (Perfil personal) -->
+        <activity
+            android:name=".Vista.MiCuentaActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
