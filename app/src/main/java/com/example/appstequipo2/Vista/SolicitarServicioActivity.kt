@@ -5,79 +5,90 @@ import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import com.example.appstequipo2.Modelo.dataOrdenServicio
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.example.appstequipo2.Presentador.clsSolicitarServicioPresentador
 import com.example.appstequipo2.R
 import com.google.android.material.button.MaterialButton
 
 class SolicitarServicioActivity : AppCompatActivity() {
+    private lateinit var presenter: clsSolicitarServicioPresentador
+    private lateinit var btnRegresarServicio: ImageButton
+    private lateinit var tvCategoriaSeleccionada: TextView
+    private lateinit var tvServicioSeleccionado: TextView
+    private lateinit var etEquipoReceptor: EditText
+    private lateinit var etFallaReportada: EditText
+    private lateinit var btnEnviarServicio: MaterialButton
 
+    // Datos que manda la pantalla de Servicios
     private var idUsuario = 0
     private var idServicio = 0
-    private var nombreServicio = ""
-    private var categoriaServicio = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContentView(R.layout.activity_solicitar_servicio)
-
-        // Recibimos los datos del servicio seleccionado en la pantalla anterior
-        idUsuario = intent.getIntExtra("ID_USUARIO", 0)
-        idServicio = intent.getIntExtra("ID_SERVICIO", 0)
-        nombreServicio = intent.getStringExtra("NOMBRE_SERVICIO") ?: "Servicio técnico"
-        categoriaServicio = intent.getStringExtra("CATEGORIA_SERVICIO") ?: "SOPORTE"
-
-        // Mostramos arriba el servicio elegido
-        val tvCategoria = findViewById<TextView>(R.id.tvCategoriaSeleccionada)
-        val tvServicio = findViewById<TextView>(R.id.tvServicioSeleccionado)
-        tvCategoria.text = categoriaServicio.uppercase()
-        tvServicio.text = nombreServicio
-
-        val etEquipoReceptor = findViewById<EditText>(R.id.etEquipoReceptor)
-        val etFallaReportada = findViewById<EditText>(R.id.etFallaReportada)
-        val btnEnviar = findViewById<MaterialButton>(R.id.btnEnviarServicio)
-
-        // Flecha de regresar
-        findViewById<ImageButton>(R.id.btnRegresarServicio).setOnClickListener {
-            finish()
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
         }
 
-        // Al presionar el botón verde de enviar
-        btnEnviar.setOnClickListener {
-            val equipo = etEquipoReceptor.text.toString().trim()
-            val falla = etFallaReportada.text.toString().trim()
+        btnRegresarServicio = findViewById(R.id.btnRegresarServicio)
+        tvCategoriaSeleccionada = findViewById(R.id.tvCategoriaSeleccionada)
+        tvServicioSeleccionado = findViewById(R.id.tvServicioSeleccionado)
+        etEquipoReceptor = findViewById(R.id.etEquipoReceptor)
+        etFallaReportada = findViewById(R.id.etFallaReportada)
+        btnEnviarServicio = findViewById(R.id.btnEnviarServicio)
 
-            if (equipo.isEmpty()) {
-                etEquipoReceptor.error = "Indica qué equipo o cosa tiene el problema"
-                return@setOnClickListener
-            }
-            if (falla.isEmpty()) {
-                etFallaReportada.error = "Describe la falla reportada"
-                return@setOnClickListener
-            }
+        // Servicio elegido en la pantalla anterior
+        idUsuario = intent.getIntExtra("ID_USUARIO", 0)
+        idServicio = intent.getIntExtra("ID_SERVICIO", 0)
+        val nombreServicio = intent.getStringExtra("NOMBRE_SERVICIO") ?: "Servicio técnico"
+        val categoriaServicio = intent.getStringExtra("CATEGORIA_SERVICIO") ?: "SOPORTE"
+        tvCategoriaSeleccionada.text = categoriaServicio.uppercase()
+        tvServicioSeleccionado.text = nombreServicio
 
-            // Armamos el objeto exacto que espera tu PHP
-            val nuevaOrden = dataOrdenServicio(
-                id_cliente = idUsuario,
-                id_servicio = if (idServicio > 0) idServicio else null,
-                equipo_receptor = equipo,
-                falla_reportada = falla
+        presenter = clsSolicitarServicioPresentador(this)
+        configurarListeners()
+    }
+
+    private fun configurarListeners() {
+        // Flecha de regresar
+        btnRegresarServicio.setOnClickListener { finish() }
+
+        // Botón verde de enviar
+        btnEnviarServicio.setOnClickListener {
+            presenter.enviarSolicitud(
+                idUsuario,
+                idServicio,
+                etEquipoReceptor.text.toString().trim(),
+                etFallaReportada.text.toString().trim()
             )
-
-            // Aquí llamas a tu presentador para hacer el POST:
-            // presenter.crearOrden(nuevaOrden)
-            Toast.makeText(this, "Solicitud enviada para: ${nuevaOrden.equipo_receptor}", Toast.LENGTH_LONG).show()
-            finish()
         }
     }
 
-    //metodos que llama el presentador
-    fun ordenCreadaConExito(folio: String) {
-        Toast.makeText(this, "Orden creada. Folio: $folio", Toast.LENGTH_LONG).show()
-        finish()
+    // Los llama el presentador
+    fun mostrarCargando(cargando: Boolean) {
+        btnEnviarServicio.isEnabled = !cargando
+        btnEnviarServicio.text = if (cargando) "Enviando..." else "Enviar solicitud de servicio"
+    }
+
+    fun ordenCreadaConExito(mensaje: String, folio: String) {
+        // Aviso con el folio; al aceptar regresa a Servicios
+        AlertDialog.Builder(this)
+            .setTitle("Solicitud enviada")
+            .setMessage("$mensaje\n\nTu folio es: $folio")
+            .setCancelable(false)
+            .setPositiveButton("Aceptar") { _, _ -> finish() }
+            .show()
     }
 
     fun mostrarError(mensaje: String) {
         Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show()
     }
+
 }

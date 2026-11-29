@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.appstequipo2.Modelo.dataPerfilUsuario
+import com.example.appstequipo2.Presentador.clsPerfilPresentador
 import com.example.appstequipo2.R
 import com.google.android.material.card.MaterialCardView
 
@@ -22,6 +23,7 @@ class MiCuentaActivity : AppCompatActivity() {
     private lateinit var tvRolPerfil: TextView
     private lateinit var tvDireccionPerfil: TextView
     private lateinit var tvTelefonoPerfil: TextView
+    private lateinit var presenter: clsPerfilPresentador
 
     private var idUsuario = 0
     private var nombres = ""
@@ -56,8 +58,9 @@ class MiCuentaActivity : AppCompatActivity() {
 
         configurarListeners()
 
-        // Aquí llamas a tu presentador para que pida los datos del usuario por idUsuario:
-        // presenter.cargarPerfil(idUsuario)
+        // Pedimos los datos reales del usuario a la base de datos
+        presenter = clsPerfilPresentador(this)
+        presenter.cargarPerfil(idUsuario)
     }
 
     private fun configurarListeners() {
