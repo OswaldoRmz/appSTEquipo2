@@ -29,16 +29,15 @@ class EquipoAdaptador(private val activity: InicioActivity, private var listaEqu
 
         holder.tvNombreEquipo.text = equipo.nombre
 
-        // Ej. "Almacén de Tecnología · EQ-001" (si no tiene ubicación, muestra la categoría)
         val lugar = if (!equipo.ubicacion.isNullOrEmpty()) equipo.ubicacion else equipo.categoria
         holder.tvCodigoEquipo.text = "$lugar · ${equipo.codigo}"
 
         holder.tvDisponibles.text = "• ${equipo.estado}"
 
-        // El ícono de la categoría siempre queda abajo: se ve mientras carga la foto o si no tiene
+        // El ícono de la categoría queda abajo: se ve mientras carga la foto o si no tiene
         holder.ivIconoEquipo.setImageResource(IconosAdaptador.obtenerIcono(equipo.categoria))
 
-        // La API ya manda la URL completa de la foto que se subió en la web
+        // La API manda la URL completa de la foto que se subió
         if (!equipo.imagenUrl.isNullOrEmpty()) {
             Glide.with(holder.itemView.context)
                 .load(equipo.imagenUrl)
@@ -48,7 +47,6 @@ class EquipoAdaptador(private val activity: InicioActivity, private var listaEqu
             Glide.with(holder.itemView.context).clear(holder.ivFotoEquipo)
         }
 
-        // Al tocar la tarjeta se abre Solicitar préstamo con este equipo
         holder.itemView.setOnClickListener {
             activity.seleccionarEquipo(equipo)
         }
