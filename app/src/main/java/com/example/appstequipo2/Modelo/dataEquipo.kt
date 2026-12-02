@@ -7,6 +7,7 @@ data class dataEquipo(
     @SerialName("id_equipo") val idEquipo: Int = 0,
     @SerialName("codigo") val codigo: String = "",
     @SerialName("nombre") val nombre: String = "",
+    @SerialName("descripcion") val descripcion: String? = null,
     @SerialName("imagen_url") val imagenUrl: String? = null,
     @SerialName("ubicacion") val ubicacion: String? = null,
     @SerialName("estado") val estado: String = "",

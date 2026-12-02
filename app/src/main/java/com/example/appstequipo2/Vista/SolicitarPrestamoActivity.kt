@@ -1,12 +1,10 @@
 package com.example.appstequipo2.Vista
 
-import android.widget.ImageView
-import com.bumptech.glide.Glide
-import com.example.appstequipo2.Adaptador.IconosAdaptador
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -14,19 +12,22 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.bumptech.glide.Glide
+import com.example.appstequipo2.Adaptador.IconosAdaptador
 import com.example.appstequipo2.Presentador.clsSolicitarPrestamoPresenter
 import com.example.appstequipo2.R
 
 class SolicitarPrestamoActivity : AppCompatActivity() {
     private lateinit var presenter: clsSolicitarPrestamoPresenter
     private lateinit var btnBack: ImageButton
+    private lateinit var ivSelectedEquipment: ImageView
+    private lateinit var ivFotoSeleccionado: ImageView
     private lateinit var tvSelectedName: TextView
     private lateinit var tvSelectedStatus: TextView
+    private lateinit var tvSelectedDescription: TextView
     private lateinit var tvChangeEquipment: TextView
     private lateinit var etLoanReason: EditText
     private lateinit var btnContinue: Button
-    private lateinit var ivSelectedEquipment: ImageView
-    private lateinit var ivFotoSeleccionado: ImageView
 
     // Datos que manda Inicio
     private var idUsuario = 0
@@ -43,24 +44,27 @@ class SolicitarPrestamoActivity : AppCompatActivity() {
         }
 
         btnBack = findViewById(R.id.btnBack)
+        ivSelectedEquipment = findViewById(R.id.ivSelectedEquipment)
+        ivFotoSeleccionado = findViewById(R.id.ivFotoSeleccionado)
         tvSelectedName = findViewById(R.id.tvSelectedName)
         tvSelectedStatus = findViewById(R.id.tvSelectedStatus)
+        tvSelectedDescription = findViewById(R.id.tvSelectedDescription)
         tvChangeEquipment = findViewById(R.id.tvChangeEquipment)
         etLoanReason = findViewById(R.id.etLoanReason)
         btnContinue = findViewById(R.id.btnContinue)
-        ivSelectedEquipment = findViewById(R.id.ivSelectedEquipment)
-        ivFotoSeleccionado = findViewById(R.id.ivFotoSeleccionado)
 
         idUsuario = intent.getIntExtra("ID_USUARIO", 0)
         idEquipo = intent.getIntExtra("ID_EQUIPO", 0)
         val nombre = intent.getStringExtra("NOMBRE_EQUIPO") ?: ""
         val codigo = intent.getStringExtra("CODIGO_EQUIPO") ?: ""
+        val descripcion = intent.getStringExtra("DESCRIPCION_EQUIPO") ?: ""
         val imagenUrl = intent.getStringExtra("IMAGEN_EQUIPO") ?: ""
         val categoria = intent.getStringExtra("CATEGORIA_EQUIPO") ?: ""
 
         // Equipo seleccionado en Inicio
         tvSelectedName.text = nombre
         tvSelectedStatus.text = "$codigo · Disponible"
+        tvSelectedDescription.text = descripcion.ifEmpty { "Sin descripción" }
 
         // Ícono de su categoría abajo y, encima, la foto que se subió en la web (si tiene)
         ivSelectedEquipment.setImageResource(IconosAdaptador.obtenerIcono(categoria))
