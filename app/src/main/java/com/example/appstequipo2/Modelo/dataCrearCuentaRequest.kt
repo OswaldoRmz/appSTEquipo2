@@ -8,5 +8,7 @@ data class dataCrearCuentaRequest(
     @SerialName("telefono") val telefono: String,
     @SerialName("correo") val correo: String,
     @SerialName("password") val password: String,
-    @SerialName("direccion") val direccion: String
+    @SerialName("direccion") val direccion: String,
+    @SerialName("id_pregunta") val idPregunta: Int,
+    @SerialName("respuesta") val respuesta: String
 )

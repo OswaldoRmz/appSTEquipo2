@@ -1,8 +1,8 @@
 package com.example.appstequipo2.Presentador
 
 import android.util.Patterns
-import com.example.appstequipo2.Modelo.dataCrearCuentaRequest
 import com.example.appstequipo2.Modelo.clsUsuarioModelo
+import com.example.appstequipo2.Modelo.dataCrearCuentaRequest
 import com.example.appstequipo2.Vista.RegistroUsuarioActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -10,6 +10,22 @@ import kotlinx.coroutines.launch
 
 class clsRegistroUsuarioPresentador(private val vista: RegistroUsuarioActivity) {
     private val modelo = clsUsuarioModelo()
+
+    // Al abrir la pantalla: trae las preguntas secretas de la base
+    fun cargarPreguntas() {
+        CoroutineScope(Dispatchers.Main).launch {
+            try {
+                val preguntas = modelo.obtenerPreguntaSecreta()
+                if (preguntas.isEmpty()) {
+                    vista.mostrarError("No se pudieron cargar las preguntas secretas, revisa tu conexión")
+                }
+                vista.mostrarPreguntas(preguntas)
+            } catch (e: Exception) {
+                vista.mostrarError("Error al cargar las preguntas: " + e.localizedMessage)
+            }
+        }
+    }
+
     // Botón "Crear mi cuenta"
     fun crearCuenta(
         nombres: String,
@@ -18,6 +34,8 @@ class clsRegistroUsuarioPresentador(private val vista: RegistroUsuarioActivity) 
         correo: String,
         password: String,
         direccion: String,
+        idPregunta: Int,
+        respuesta: String,
         aceptoTerminos: Boolean
     ) {
         // Validaciones antes de llamar a la API
@@ -41,6 +59,16 @@ class clsRegistroUsuarioPresentador(private val vista: RegistroUsuarioActivity) 
             return
         }
 
+        if (idPregunta <= 0) {
+            vista.mostrarError("Elige una pregunta secreta")
+            return
+        }
+
+        if (respuesta.isEmpty()) {
+            vista.mostrarError("Escribe la respuesta a tu pregunta secreta")
+            return
+        }
+
         if (!aceptoTerminos) {
             vista.mostrarError("Debes aceptar los términos de uso")
             return
@@ -55,13 +83,15 @@ class clsRegistroUsuarioPresentador(private val vista: RegistroUsuarioActivity) 
                     telefono = telefono,
                     correo = correo,
                     password = password,
-                    direccion = direccion
+                    direccion = direccion,
+                    idPregunta = idPregunta,
+                    respuesta = respuesta
                 )
-                val respuesta = modelo.crearCuenta(request)
-                if (respuesta.ok) {
-                    vista.cuentaCreada(respuesta.mensaje, correo)
+                val respuestaApi = modelo.crearCuenta(request)
+                if (respuestaApi.ok) {
+                    vista.cuentaCreada(respuestaApi.mensaje, correo)
                 } else {
-                    vista.mostrarError(respuesta.mensaje)
+                    vista.mostrarError(respuestaApi.mensaje)
                 }
             } catch (e: Exception) {
                 vista.mostrarError("Error al crear la cuenta: " + e.localizedMessage)
@@ -70,6 +100,7 @@ class clsRegistroUsuarioPresentador(private val vista: RegistroUsuarioActivity) 
             }
         }
     }
+
     // Enlace "¿Ya tienes una cuenta? Inicia sesión"
     fun irALogin() {
         vista.abrirLogin("")

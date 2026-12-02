@@ -39,4 +39,9 @@ class clsLoginPresentador(private val vista: LoginActivity) {
             }
         }
     }
+
+    // Enlace "¿Olvidaste tu contraseña?"
+    fun irARecuperarPassword(correo: String) {
+        vista.abrirRecuperarPassword(correo)
+    }
 }

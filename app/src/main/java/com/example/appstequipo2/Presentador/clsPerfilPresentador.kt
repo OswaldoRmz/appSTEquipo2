@@ -24,4 +24,13 @@ class clsPerfilPresentador(private val vista: MiCuentaActivity) {
             }
         }
     }
+
+    // Opción "Seguridad y contraseña"
+    fun irACambiarPassword(correo: String) {
+        if (correo.isEmpty()) {
+            vista.mostrarError("Espera a que carguen tus datos")
+            return
+        }
+        vista.abrirCambiarPassword(correo)
+    }
 }

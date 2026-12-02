@@ -13,9 +13,12 @@ data class dataOrdenHistorial(
     @SerialName("diagnostico_tecnico") val diagnosticoTecnico: String? = null,
     @SerialName("fecha_ingreso") val fechaIngreso: String = "",
     @SerialName("fecha_entrega") val fechaEntrega: String? = null,
+    @SerialName("fecha_estimada_entrega") val fechaEstimadaEntrega: String? = null,
+    @SerialName("tecnico_asignado") val tecnicoAsignado: String? = null,
     @SerialName("estado") val estado: String = "",
     @SerialName("costo_total") val costoTotal: String? = null,
     @SerialName("servicio_solicitado") val servicioSolicitado: String? = null
+
 )
 
 // Recibe cada fila del PHP de prestamo
@@ -23,10 +26,13 @@ data class dataOrdenHistorial(
 data class dataPrestamoHistorial(
     @SerialName("id_prestamo") val idPrestamo: Int = 0,
     @SerialName("folio") val folio: String = "",
-    @SerialName("fecha_inicio") val fechaInicio: String = "",
-    @SerialName("fecha_limite") val fechaLimite: String = "",
+    @SerialName("fecha_registro") val fechaRegistro: String = "",
+    @SerialName("fecha_inicio") val fechaInicio: String? = null,
+    @SerialName("fecha_limite") val fechaLimite: String? = null,
     @SerialName("motivo") val motivo: String = "",
+    @SerialName("garantia") val garantia: String? = null,
     @SerialName("estado") val estado: String = "",
+    @SerialName("fecha_entrega") val fechaEntrega: String? = null,
     @SerialName("fecha_devolucion") val fechaDevolucion: String? = null,
     @SerialName("observaciones_devolucion") val observacionesDevolucion: String? = null,
     @SerialName("codigo_equipo") val codigoEquipo: String = "",

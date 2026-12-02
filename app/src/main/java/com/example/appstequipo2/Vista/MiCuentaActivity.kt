@@ -27,6 +27,7 @@ class MiCuentaActivity : AppCompatActivity() {
 
     private var idUsuario = 0
     private var nombres = ""
+    private var correo = ""   // se llena cuando llegan los datos de la base
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,17 +57,16 @@ class MiCuentaActivity : AppCompatActivity() {
             tvInicialesPerfil.text = obtenerIniciales(nombres, "")
         }
 
-        configurarListeners()
-
         // Pedimos los datos reales del usuario a la base de datos
         presenter = clsPerfilPresentador(this)
+        configurarListeners()
         presenter.cargarPerfil(idUsuario)
     }
 
     private fun configurarListeners() {
-        // Opción de seguridad y contraseña
+        // Opción de seguridad y contraseña (cambiar con la pregunta secreta)
         findViewById<LinearLayout>(R.id.btnSeguridadContrasena).setOnClickListener {
-            Toast.makeText(this, "Próximamente: Cambiar contraseña", Toast.LENGTH_SHORT).show()
+            presenter.irACambiarPassword(correo)
         }
 
         // Botón Cerrar Sesión: regresa al Login y borra el historial de pantallas
@@ -78,11 +78,9 @@ class MiCuentaActivity : AppCompatActivity() {
         }
 
         // --- NAVEGACIÓN DEL MENÚ INFERIOR ---
+        // Inicio siempre está abajo de esta pantalla: solo cerramos esta
         findViewById<LinearLayout>(R.id.navInicio).setOnClickListener {
-            val intent = Intent(this, InicioActivity::class.java)
-            intent.putExtra("ID_USUARIO", idUsuario)
-            intent.putExtra("NOMBRES", nombres)
-            startActivity(intent)
+            finish()
         }
 
         findViewById<LinearLayout>(R.id.navServicios).setOnClickListener {
@@ -90,6 +88,7 @@ class MiCuentaActivity : AppCompatActivity() {
             intent.putExtra("ID_USUARIO", idUsuario)
             intent.putExtra("NOMBRES", nombres)
             startActivity(intent)
+            finish()   // cerramos esta para no apilar pantallas
         }
 
         findViewById<LinearLayout>(R.id.navSolicitudes).setOnClickListener {
@@ -97,6 +96,7 @@ class MiCuentaActivity : AppCompatActivity() {
             intent.putExtra("ID_USUARIO", idUsuario)
             intent.putExtra("NOMBRES", nombres)
             startActivity(intent)
+            finish()
         }
 
         findViewById<LinearLayout>(R.id.navSoporte).setOnClickListener {
@@ -104,11 +104,14 @@ class MiCuentaActivity : AppCompatActivity() {
             intent.putExtra("ID_USUARIO", idUsuario)
             intent.putExtra("NOMBRES", nombres)
             startActivity(intent)
+            finish()
         }
     }
 
-    // --- MÉTODO QUE LLAMA EL PRESENTADOR CON LOS DATOS REALES DE LA BD ---
+    // --- MÉTODOS QUE LLAMA EL PRESENTADOR ---
     fun mostrarPerfil(perfil: dataPerfilUsuario) {
+        correo = perfil.correo   // se usa para "Seguridad y contraseña"
+
         val nombreCompleto = "${perfil.nombres} ${perfil.apellidos}".trim()
         nombres = nombreCompleto
 
@@ -123,6 +126,14 @@ class MiCuentaActivity : AppCompatActivity() {
         tvRolPerfil.text = perfil.rol.ifEmpty { "Usuario" }
         tvDireccionPerfil.text = perfil.direccion.ifEmpty { "Sin dirección registrada" }
         tvTelefonoPerfil.text = perfil.telefono.ifEmpty { "Sin teléfono registrado" }
+    }
+
+    // Abre la pantalla de contraseña en modo "cambiar" (al terminar regresa aquí)
+    fun abrirCambiarPassword(correo: String) {
+        val intent = Intent(this, RecuperarContrasena::class.java)
+        intent.putExtra("CORREO", correo)
+        intent.putExtra("DESDE_PERFIL", true)
+        startActivity(intent)
     }
 
     private fun obtenerIniciales(nombres: String, apellidos: String): String {

@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">appSTEquipo2</string>
+    <string name="title_activity_recuperar_psw">activity_recuperar_psw</string>
 </resources>

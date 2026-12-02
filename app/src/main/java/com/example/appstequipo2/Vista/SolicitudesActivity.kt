@@ -23,6 +23,9 @@ import com.example.appstequipo2.Modelo.dataPrestamoHistorial
 import com.example.appstequipo2.Modelo.dataSolicitudHistorial
 import com.example.appstequipo2.R
 import com.google.android.material.card.MaterialCardView
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class SolicitudesActivity : AppCompatActivity() {
     private lateinit var presenter: clsSolicitudesPresentador
@@ -190,6 +193,14 @@ class SolicitudesActivity : AppCompatActivity() {
         for (o in ordenes) {
             val diag = o.diagnosticoTecnico ?: "En revisión por técnico"
             val costo = if (!o.costoTotal.isNullOrEmpty() && o.costoTotal != "0.00") " • Total: $${o.costoTotal}" else ""
+            val tecnico = if (o.tecnicoAsignado.isNullOrBlank()) "Sin asignar" else o.tecnicoAsignado
+
+            // Igual que la web: si ya se entregó, cuándo; si no, la entrega estimada
+            val entrega = when {
+                !o.fechaEntrega.isNullOrEmpty() -> "Entregado el: ${o.fechaEntrega}"
+                !o.fechaEstimadaEntrega.isNullOrEmpty() -> "Entrega estimada: ${o.fechaEstimadaEntrega}"
+                else -> "Entrega estimada: por definir"
+            }
 
             listaCompleta.add(
                 dataSolicitudHistorial(
@@ -197,17 +208,32 @@ class SolicitudesActivity : AppCompatActivity() {
                     folio = o.folio,
                     titulo = o.equipoReceptor,
                     subtitulo = o.servicioSolicitado ?: "Soporte técnico general",
-                    fecha = "Ingreso: ${o.fechaIngreso}",
+                    fecha = "Ingreso: ${o.fechaIngreso}\n$entrega",
                     estado = o.estado,
-                    detalleExtra1 = "Falla reportada: ${o.fallaReportada}",
+                    detalleExtra1 = "Técnico: $tecnico\nFalla reportada: ${o.fallaReportada}",
                     detalleExtra2 = "Diagnóstico: $diag$costo"
                 )
             )
         }
 
-        // Convertimos cada préstamo al formato de tarjeta
+        // Convertimos cada préstamo al formato de tarjeta.
+        // La fecha límite la asigna el administrador al aprobar (mientras está Pendiente llega vacía).
         for (p in prestamos) {
-            val obs = p.observacionesDevolucion ?: "Sin observaciones"
+            val fecha = when (p.estado) {
+                "Pendiente" -> "Solicitado: ${textoFechaHora(p.fechaRegistro)} • Fecha límite: por asignar"
+                "Prestado" -> {
+                    val aviso = if (estaVencido(p.fechaLimite)) " • Atrasado" else ""
+                    "Devolver antes del ${textoFechaHora(p.fechaLimite)}$aviso"
+                }
+                "Devuelto" -> "Devuelto el ${textoFechaHora(p.fechaDevolucion)}"
+                else -> "Solicitado: ${textoFechaHora(p.fechaRegistro)}"
+            }
+
+            val detalle2 = when (p.estado) {
+                "Pendiente" -> "Esperando la aprobación del administrador"
+                "Cancelado" -> "Motivo del rechazo: ${p.observacionesDevolucion ?: "Sin especificar"}"
+                else -> "Garantía: ${p.garantia ?: "No registrada"} • Observaciones: ${p.observacionesDevolucion ?: "Sin observaciones"}"
+            }
 
             listaCompleta.add(
                 dataSolicitudHistorial(
@@ -215,10 +241,10 @@ class SolicitudesActivity : AppCompatActivity() {
                     folio = p.folio,
                     titulo = "${p.equipo} (${p.marca})",
                     subtitulo = "Código: ${p.codigoEquipo}",
-                    fecha = "Inicio: ${p.fechaInicio} • Límite: ${p.fechaLimite}",
+                    fecha = fecha,
                     estado = p.estado,
                     detalleExtra1 = "Motivo: ${p.motivo}",
-                    detalleExtra2 = "Observaciones: $obs"
+                    detalleExtra2 = detalle2
                 )
             )
         }
@@ -228,5 +254,26 @@ class SolicitudesActivity : AppCompatActivity() {
 
     fun mostrarError(mensaje: String) {
         Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show()
+    }
+    private fun textoFechaHora(fecha: String?): String {
+        if (fecha.isNullOrEmpty()) return "sin fecha"
+        return try {
+            val entrada = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
+            val salida = SimpleDateFormat("d MMM yyyy, hh:mm a", Locale.forLanguageTag("es-MX"))
+            salida.format(entrada.parse(fecha)!!)
+        } catch (e: Exception) {
+            fecha
+        }
+    }
+
+    // true si la fecha límite ya pasó (préstamo atrasado)
+    private fun estaVencido(fechaLimite: String?): Boolean {
+        if (fechaLimite.isNullOrEmpty()) return false
+        return try {
+            val limite = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).parse(fechaLimite)
+            limite != null && limite.before(Date())
+        } catch (e: Exception) {
+            false
+        }
     }
 }

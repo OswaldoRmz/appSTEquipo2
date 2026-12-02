@@ -40,7 +40,6 @@ class clsUsuarioModelo {
                 try {
                     json.decodeFromString<dataLoginResponse>(response.errorBody()?.string() ?: "")
                 } catch (e: Exception) {
-                    // CAMBIO: ahora muestra el código HTTP para saber qué falló
                     dataLoginResponse(ok = false, mensaje = "No se pudo iniciar sesión (código ${response.code()})")
                 }
             }
@@ -60,6 +59,58 @@ class clsUsuarioModelo {
             }
         } catch (e: Exception) {
             null
+        }
+    }
+
+    // Lista de preguntas secretas para el registro (vacía si no se pudo cargar)
+    suspend fun obtenerPreguntaSecreta(): List<dataPreguntaSecreta> = withContext(Dispatchers.IO) {
+        try {
+            val response = RetrofitCliente.apiService.obtenerPreguntasSecretas().execute()
+            if (response.isSuccessful) {
+                response.body()?.preguntas ?: emptyList()
+            } else {
+                emptyList()
+            }
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    // Recuperar contraseña, paso 1: trae la pregunta de la cuenta
+    suspend fun obtenerPregunta(correo: String): dataObtenerPreguntaResponse = withContext(Dispatchers.IO) {
+        try {
+            val response = RetrofitCliente.apiService.obtenerPregunta(dataCorreoRequest(correo)).execute()
+            if (response.isSuccessful) {
+                response.body() ?: dataObtenerPreguntaResponse(ok = false, mensaje = "Sin respuesta del servidor")
+            } else {
+                // Ejemplo: "No existe una cuenta con ese correo"
+                try {
+                    json.decodeFromString<dataObtenerPreguntaResponse>(response.errorBody()?.string() ?: "")
+                } catch (e: Exception) {
+                    dataObtenerPreguntaResponse(ok = false, mensaje = "No se pudo buscar la cuenta (código ${response.code()})")
+                }
+            }
+        } catch (e: Exception) {
+            dataObtenerPreguntaResponse(ok = false, mensaje = "Error de conexión: ${e.localizedMessage}")
+        }
+    }
+
+    // Recuperar contraseña, paso 2: revisa la respuesta y guarda la contraseña nueva
+    suspend fun restablecerPassword(request: dataRestablecerRequest): dataRestablecerResponse = withContext(Dispatchers.IO) {
+        try {
+            val response = RetrofitCliente.apiService.restablecerPassword(request).execute()
+            if (response.isSuccessful) {
+                response.body() ?: dataRestablecerResponse(ok = false, mensaje = "Sin respuesta del servidor")
+            } else {
+                // Ejemplo: "La respuesta no es correcta"
+                try {
+                    json.decodeFromString<dataRestablecerResponse>(response.errorBody()?.string() ?: "")
+                } catch (e: Exception) {
+                    dataRestablecerResponse(ok = false, mensaje = "No se pudo cambiar la contraseña (código ${response.code()})")
+                }
+            }
+        } catch (e: Exception) {
+            dataRestablecerResponse(ok = false, mensaje = "Error de conexión: ${e.localizedMessage}")
         }
     }
 }

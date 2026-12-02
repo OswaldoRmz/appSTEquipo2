@@ -2,15 +2,18 @@ package com.example.appstequipo2.Vista
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.example.appstequipo2.Modelo.dataPreguntaSecreta
 import com.example.appstequipo2.Presentador.clsRegistroUsuarioPresentador
 import com.example.appstequipo2.R
 
@@ -22,9 +25,14 @@ class RegistroUsuarioActivity : AppCompatActivity() {
     private lateinit var etCorreo: EditText
     private lateinit var etDireccion: EditText
     private lateinit var etPassword: EditText
+    private lateinit var spPreguntaSecreta: Spinner
+    private lateinit var etRespuestaSecreta: EditText
     private lateinit var cbTerms: CheckBox
     private lateinit var btnCreateAccount: Button
     private lateinit var tvLoginLink: TextView
+
+    // Preguntas que llegaron de la base
+    private var listaPreguntas: List<dataPreguntaSecreta> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,12 +50,15 @@ class RegistroUsuarioActivity : AppCompatActivity() {
         etCorreo = findViewById(R.id.etCorreo)
         etDireccion = findViewById(R.id.etDireccion)
         etPassword = findViewById(R.id.etPassword)
+        spPreguntaSecreta = findViewById(R.id.spPreguntaSecreta)
+        etRespuestaSecreta = findViewById(R.id.etRespuestaSecreta)
         cbTerms = findViewById(R.id.cbTerms)
         btnCreateAccount = findViewById(R.id.btnCreateAccount)
         tvLoginLink = findViewById(R.id.tvLoginLink)
 
         presenter = clsRegistroUsuarioPresentador(this)
         configurarListeners()
+        presenter.cargarPreguntas()
     }
 
     private fun configurarListeners() {
@@ -59,11 +70,28 @@ class RegistroUsuarioActivity : AppCompatActivity() {
                 etCorreo.text.toString().trim(),
                 etPassword.text.toString(),
                 etDireccion.text.toString().trim(),
+                obtenerIdPreguntaSeleccionada(),
+                etRespuestaSecreta.text.toString().trim(),
                 cbTerms.isChecked
             )
         }
 
         tvLoginLink.setOnClickListener { presenter.irALogin() }
+    }
+
+    // La llama el presentador: llena la lista con "Selecciona una pregunta" al inicio
+    fun mostrarPreguntas(preguntas: List<dataPreguntaSecreta>) {
+        listaPreguntas = preguntas
+        val textos = listOf("Selecciona una pregunta") + preguntas.map { it.pregunta }
+        val adaptador = ArrayAdapter(this, android.R.layout.simple_spinner_item, textos)
+        adaptador.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spPreguntaSecreta.adapter = adaptador
+    }
+
+    // Posición 0 es "Selecciona una pregunta" (id 0 = no eligió)
+    private fun obtenerIdPreguntaSeleccionada(): Int {
+        val posicion = spPreguntaSecreta.selectedItemPosition
+        return if (posicion <= 0) 0 else listaPreguntas[posicion - 1].idPregunta
     }
 
     fun mostrarCargando(cargando: Boolean) {

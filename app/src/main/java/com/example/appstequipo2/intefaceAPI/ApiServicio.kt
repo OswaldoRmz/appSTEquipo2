@@ -1,6 +1,7 @@
 package com.example.appstequipo2.intefaceAPI
 
 import com.example.appstequipo2.Modelo.dataCategoria
+import com.example.appstequipo2.Modelo.dataCorreoRequest
 import com.example.appstequipo2.Modelo.dataCrearCuentaRequest
 import com.example.appstequipo2.Modelo.dataCrearCuentaResponse
 import com.example.appstequipo2.Modelo.dataEquipoResponse
@@ -8,6 +9,7 @@ import com.example.appstequipo2.Modelo.dataLoginRequest
 import com.example.appstequipo2.Modelo.dataLoginResponse
 import com.example.appstequipo2.Modelo.dataMisOrdenesResponse
 import com.example.appstequipo2.Modelo.dataMisPrestamosResponse
+import com.example.appstequipo2.Modelo.dataObtenerPreguntaResponse
 import com.example.appstequipo2.Modelo.dataOrdenResponse
 import com.example.appstequipo2.Modelo.dataOrdenServicio
 import com.example.appstequipo2.Modelo.dataPrestamoRequest
@@ -15,6 +17,9 @@ import com.example.appstequipo2.Modelo.dataPerfilUsuario
 import com.example.appstequipo2.Modelo.dataPrestamosResponse
 import com.example.appstequipo2.Modelo.dataServicioResponse
 import com.example.appstequipo2.Modelo.dataPregunta
+import com.example.appstequipo2.Modelo.dataPreguntaSecretaResponse
+import com.example.appstequipo2.Modelo.dataRestablecerRequest
+import com.example.appstequipo2.Modelo.dataRestablecerResponse
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -67,4 +72,16 @@ interface ApiServicio {
     // Trae los datos personales del usuario para Mi cuenta
     @GET("obtener_perfil.php")
     fun obtenerPerfil(@Query("id_usuario") idUsuario: Int): Call<dataPerfilUsuario>
+
+    // Preguntas secretas para elegir en el registro
+    @GET("pregunta_secreta.php")
+    fun obtenerPreguntasSecretas(): Call<dataPreguntaSecretaResponse>
+
+    // Recuperar contraseña, paso 1: la pregunta de la cuenta
+    @POST("obtener_pregunta.php")
+    fun obtenerPregunta(@Body request: dataCorreoRequest): Call<dataObtenerPreguntaResponse>
+
+    // Recuperar contraseña, paso 2: respuesta + contraseña nueva
+    @POST("reset_psw.php")
+    fun restablecerPassword(@Body request: dataRestablecerRequest): Call<dataRestablecerResponse>
 }
