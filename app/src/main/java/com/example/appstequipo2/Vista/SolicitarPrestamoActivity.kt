@@ -1,5 +1,8 @@
 package com.example.appstequipo2.Vista
 
+import android.widget.ImageView
+import com.bumptech.glide.Glide
+import com.example.appstequipo2.Adaptador.IconosAdaptador
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
@@ -22,6 +25,8 @@ class SolicitarPrestamoActivity : AppCompatActivity() {
     private lateinit var tvChangeEquipment: TextView
     private lateinit var etLoanReason: EditText
     private lateinit var btnContinue: Button
+    private lateinit var ivSelectedEquipment: ImageView
+    private lateinit var ivFotoSeleccionado: ImageView
 
     // Datos que manda Inicio
     private var idUsuario = 0
@@ -43,15 +48,27 @@ class SolicitarPrestamoActivity : AppCompatActivity() {
         tvChangeEquipment = findViewById(R.id.tvChangeEquipment)
         etLoanReason = findViewById(R.id.etLoanReason)
         btnContinue = findViewById(R.id.btnContinue)
+        ivSelectedEquipment = findViewById(R.id.ivSelectedEquipment)
+        ivFotoSeleccionado = findViewById(R.id.ivFotoSeleccionado)
 
         idUsuario = intent.getIntExtra("ID_USUARIO", 0)
         idEquipo = intent.getIntExtra("ID_EQUIPO", 0)
         val nombre = intent.getStringExtra("NOMBRE_EQUIPO") ?: ""
         val codigo = intent.getStringExtra("CODIGO_EQUIPO") ?: ""
+        val imagenUrl = intent.getStringExtra("IMAGEN_EQUIPO") ?: ""
+        val categoria = intent.getStringExtra("CATEGORIA_EQUIPO") ?: ""
 
         // Equipo seleccionado en Inicio
         tvSelectedName.text = nombre
         tvSelectedStatus.text = "$codigo · Disponible"
+
+        // Ícono de su categoría abajo y, encima, la foto que se subió en la web (si tiene)
+        ivSelectedEquipment.setImageResource(IconosAdaptador.obtenerIcono(categoria))
+        if (imagenUrl.isNotEmpty()) {
+            Glide.with(this)
+                .load(imagenUrl)
+                .into(ivFotoSeleccionado)
+        }
 
         presenter = clsSolicitarPrestamoPresenter(this)
         configurarListeners()

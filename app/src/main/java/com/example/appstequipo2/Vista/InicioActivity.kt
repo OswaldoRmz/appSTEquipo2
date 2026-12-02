@@ -160,12 +160,14 @@ class InicioActivity : AppCompatActivity() {
         tvTotalCount.text = if (total == 1) "1 equipo" else "$total equipos"
     }
 
-    fun abrirSolicitarPrestamo(idEquipo: Int, nombre: String, codigo: String) {
+    fun abrirSolicitarPrestamo(idEquipo: Int, nombre: String, codigo: String, imagenUrl: String, categoria: String) {
         val intent = Intent(this, SolicitarPrestamoActivity::class.java)
         intent.putExtra("ID_USUARIO", idUsuario)
         intent.putExtra("ID_EQUIPO", idEquipo)
         intent.putExtra("NOMBRE_EQUIPO", nombre)
         intent.putExtra("CODIGO_EQUIPO", codigo)
+        intent.putExtra("IMAGEN_EQUIPO", imagenUrl)
+        intent.putExtra("CATEGORIA_EQUIPO", categoria)
         startActivity(intent)
     }
 

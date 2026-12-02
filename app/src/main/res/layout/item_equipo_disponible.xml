@@ -18,7 +18,7 @@
         android:orientation="horizontal"
         android:padding="14dp">
 
-        <!-- Contenedor cuadrado del ícono -->
+        <!-- Contenedor cuadrado: ícono de la categoría y, encima, la foto que se subió en la web -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="56dp"
             android:layout_height="56dp"
@@ -35,6 +35,14 @@
                 android:contentDescription="Ícono de equipo"
                 android:src="@drawable/ic_monitor"
                 app:tint="#0D2847" />
+
+            <!-- Foto del equipo: si no tiene, queda vacía y se ve el ícono de abajo -->
+            <ImageView
+                android:id="@+id/ivFotoEquipo"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Foto del equipo"
+                android:scaleType="centerCrop" />
         </com.google.android.material.card.MaterialCardView>
 
         <!-- Información del equipo -->

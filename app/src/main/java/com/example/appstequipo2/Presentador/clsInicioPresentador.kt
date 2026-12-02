@@ -43,9 +43,9 @@ class clsInicioPresentador(private val vista: InicioActivity) {
         cargarEquipos()
     }
 
-    // Tarjeta de equipo: abrir Solicitar préstamo con ese equipo
+    // Tarjeta de equipo: abrir Solicitar préstamo con ese equipo (con su foto y categoría)
     fun seleccionarEquipo(equipo: dataEquipo) {
-        vista.abrirSolicitarPrestamo(equipo.idEquipo, equipo.nombre, equipo.codigo)
+        vista.abrirSolicitarPrestamo(equipo.idEquipo, equipo.nombre, equipo.codigo, equipo.imagenUrl ?: "", equipo.categoria)
     }
     // Al regresar de otra pantalla, vuelve a traer los equipos con los mismos filtros
     fun recargarEquipos() {

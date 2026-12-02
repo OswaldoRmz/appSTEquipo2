@@ -187,6 +187,13 @@
                             android:contentDescription="Equipo seleccionado"
                             android:src="@drawable/ic_desktop_windows"
                             app:tint="#0D2847" />
+                        <!-- Foto del equipo: si no tiene, queda vacía y se ve el ícono de abajo -->
+                        <ImageView
+                            android:id="@+id/ivFotoSeleccionado"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="Foto del equipo seleccionado"
+                            android:scaleType="centerCrop" />
                     </com.google.android.material.card.MaterialCardView>
 
                     <LinearLayout
